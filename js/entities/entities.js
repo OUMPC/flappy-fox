@@ -4,69 +4,67 @@ game.BirdEntity = me.Entity.extend({
         settings.image = 'clumsy';
         settings.width = 85;
         settings.height = 60;
+        settings.framewidth = 85;
+        settings.frameheight = 60;
 
         this._super(me.Entity, 'init', [x, y, settings]);
         this.alwaysUpdate = true;
-        this.body.gravity = 0.2;
+        this.body.gravity = 0;
         this.maxAngleRotation = Number.prototype.degToRad(-30);
         this.maxAngleRotationDown = Number.prototype.degToRad(35);
-        this.renderable.addAnimation("flying", [0, 1, 2]);
-        this.renderable.addAnimation("idle", [0]);
+        
+        // Animation với 5 frames
+        this.renderable.addAnimation("flying", [0, 1, 2, 3, 4]);
+        this.renderable.addAnimation("idle", [0, 1, 2, 3, 4]);
         this.renderable.setCurrentAnimation("flying");
-        //this.renderable.anchorPoint = new me.Vector2d(0.1, 0.5);
+        this.renderable.animationspeed = 3;
+        
         this.body.removeShapeAt(0);
         this.body.addShape(new me.Ellipse(5, 5, 71, 51));
 
-        // a tween object for the flying physic effect
-        this.flyTween = new me.Tween(this.pos);
-        this.flyTween.easing(me.Tween.Easing.Exponential.InOut);
-
+        // Physics mượt hơn
+        this.velocity = 0;
+        this.gravity = 0.5;
+        this.jumpForce = -8;
+        this.maxVelocity = 10;
+        
         this.currentAngle = 0;
-        this.angleTween = new me.Tween(this);
-        this.angleTween.easing(me.Tween.Easing.Exponential.InOut);
-
-        // end animation tween
         this.endTween = null;
-
-        // collision shape
         this.collided = false;
-
-        this.gravityForce = 0.2;
     },
 
     update: function(dt) {
-        var that = this;
         this.pos.x = 60;
+        this.renderable.update(dt);
+        
         if (!game.data.start) {
             return this._super(me.Entity, 'update', [dt]);
         }
-        this.renderable.currentTransform.identity();
+        
+        // Physics mượt hơn với gia tốc
         if (me.input.isKeyPressed('fly')) {
             me.audio.play('wing');
-            this.gravityForce = 0.2;
-            var currentPos = this.pos.y;
-
-            this.angleTween.stop();
-            this.flyTween.stop();
-
-
-            this.flyTween.to({y: currentPos - 72}, 50);
-            this.flyTween.start();
-
-            this.angleTween.to({currentAngle: that.maxAngleRotation}, 50).onComplete(function(angle) {
-                that.renderable.currentTransform.rotate(that.maxAngleRotation);
-            })
-            this.angleTween.start();
-
-        } else {
-            this.gravityForce += 0.2;
-            this.pos.y += me.timer.tick * this.gravityForce;
-            this.currentAngle += Number.prototype.degToRad(3);
-            if (this.currentAngle >= this.maxAngleRotationDown) {
-                this.renderable.currentTransform.identity();
-                this.currentAngle = this.maxAngleRotationDown;
-            }
+            this.velocity = this.jumpForce;
         }
+        
+        // Gravity
+        this.velocity += this.gravity;
+        if (this.velocity > this.maxVelocity) {
+            this.velocity = this.maxVelocity;
+        }
+        
+        this.pos.y += this.velocity;
+        
+        // Rotation dựa trên velocity
+        this.currentAngle = (this.velocity / this.maxVelocity) * this.maxAngleRotationDown;
+        if (this.currentAngle < this.maxAngleRotation) {
+            this.currentAngle = this.maxAngleRotation;
+        }
+        if (this.currentAngle > this.maxAngleRotationDown) {
+            this.currentAngle = this.maxAngleRotationDown;
+        }
+        
+        this.renderable.currentTransform.identity();
         this.renderable.currentTransform.rotate(this.currentAngle);
         me.Rect.prototype.updateBounds.apply(this);
 
@@ -86,6 +84,9 @@ game.BirdEntity = me.Entity.extend({
         if (obj.type === 'pipe' || obj.type === 'ground') {
             me.device.vibrate(500);
             this.collided = true;
+            // Tạo explosion
+            var explosion = me.pool.pull('explosion', this.pos.x, this.pos.y);
+            me.game.world.addChild(explosion, 15);
         }
         // remove the hit box
         if (obj.type === 'hit') {
@@ -101,7 +102,6 @@ game.BirdEntity = me.Entity.extend({
         this.endTween = new me.Tween(this.pos);
         this.endTween.easing(me.Tween.Easing.Exponential.InOut);
 
-        this.flyTween.stop();
         this.renderable.currentTransform.identity();
         this.renderable.currentTransform.rotate(Number.prototype.degToRad(90));
         var finalPos = me.game.viewport.height - this.renderable.width/2 - 96;
@@ -129,15 +129,23 @@ game.PipeEntity = me.Entity.extend({
         this._super(me.Entity, 'init', [x, y, settings]);
         this.alwaysUpdate = true;
         this.body.gravity = 0;
-        this.body.vel.set(-5, 0);
+        this.baseSpeed = -5;
+        this.body.vel.set(this.baseSpeed, 0);
         this.type = 'pipe';
     },
 
     update: function(dt) {
-        // mechanics
         if (!game.data.start) {
             return this._super(me.Entity, 'update', [dt]);
         }
+        
+        // Tăng tốc độ sau 10 điểm
+        var speedBoost = 0;
+        if (game.data.steps > 10) {
+            speedBoost = -(game.data.steps - 10) * 0.1;
+        }
+        this.body.vel.x = this.baseSpeed + speedBoost;
+        
         this.pos.add(this.body.vel);
         if (this.pos.x < -this.image.width) {
             me.game.world.removeChild(this);
@@ -194,14 +202,21 @@ game.HitEntity = me.Entity.extend({
         this.body.gravity = 0;
         this.updateTime = false;
         this.renderable.alpha = 0;
-        this.body.accel.set(-5, 0);
+        this.baseSpeed = -5;
+        this.body.accel.set(this.baseSpeed, 0);
         this.body.removeShapeAt(0);
         this.body.addShape(new me.Rect(0, 0, settings.width - 30, settings.height - 30));
         this.type = 'hit';
     },
 
     update: function(dt) {
-        // mechanics
+        // Tăng tốc độ sau 10 điểm
+        var speedBoost = 0;
+        if (game.data.steps > 10) {
+            speedBoost = -(game.data.steps - 10) * 0.1;
+        }
+        this.body.accel.x = this.baseSpeed + speedBoost;
+        
         this.pos.add(this.body.accel);
         if (this.pos.x < -this.image.width) {
             me.game.world.removeChild(this);
@@ -222,12 +237,19 @@ game.Ground = me.Entity.extend({
         this._super(me.Entity, 'init', [x, y, settings]);
         this.alwaysUpdate = true;
         this.body.gravity = 0;
-        this.body.vel.set(-4, 0);
+        this.baseSpeed = -4;
+        this.body.vel.set(this.baseSpeed, 0);
         this.type = 'ground';
     },
 
     update: function(dt) {
-        // mechanics
+        // Tăng tốc độ sau 10 điểm
+        var speedBoost = 0;
+        if (game.data.steps > 10) {
+            speedBoost = -(game.data.steps - 10) * 0.08;
+        }
+        this.body.vel.x = this.baseSpeed + speedBoost;
+        
         this.pos.add(this.body.vel);
         if (this.pos.x < -this.renderable.width) {
             this.pos.x = me.video.renderer.getWidth() - 10;
@@ -236,4 +258,38 @@ game.Ground = me.Entity.extend({
         return this._super(me.Entity, 'update', [dt]);
     },
 
+});
+
+// Explosion Entity
+game.ExplosionEntity = me.Entity.extend({
+    init: function(x, y) {
+        var settings = {};
+        settings.image = 'explosion';
+        settings.width = 85;
+        settings.height = 60;
+        settings.framewidth = 85;
+        settings.frameheight = 60;
+        
+        this._super(me.Entity, 'init', [x - 20, y - 45, settings]);
+        this.alwaysUpdate = true;
+        this.floating = true;
+        this.z = 100;
+        this.body.gravity = 0;
+        
+        // Animation với 15 frames đầu (0-14)
+        var self = this;
+        this.renderable.addAnimation("explode", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+        this.renderable.setCurrentAnimation("explode", function() {
+            me.game.world.removeChild(self);
+        });
+        this.renderable.animationspeed = 3;
+        
+        // Scale lên 1.5 lần
+        this.renderable.scale(1.5, 1.5);
+    },
+
+    update: function(dt) {
+        this.renderable.update(dt);
+        return true;
+    }
 });

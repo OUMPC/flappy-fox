@@ -39,20 +39,19 @@ game.HUD.ScoreItem = me.Renderable.extend({
 
 });
 
-var BackgroundLayer = me.ImageLayer.extend({
+var BackgroundLayer = me.Renderable.extend({
     init: function(image, z, speed) {
-        var settings = {};
-        settings.name = image;
-        settings.width = 900;
-        settings.height = 600;
-        settings.image = image;
-        settings.z = z;
-        settings.ratio = 1;
-        // call parent constructor
-        this._super(me.ImageLayer, 'init', [0, 0, settings]);
+        this._super(me.Renderable, 'init', [0, 0, 900, 600]);
+        this.z = z;
+        this.floating = true;
+        this.alwaysUpdate = true;
+        // Tốc độ chậm hơn 10 lần so với ground (ground = -4, background = -0.4)
+        this.scrollSpeed = -0.4;
+        this.scrollX = 0;
+        this.bgImage = me.loader.getImage(image);
     },
 
-    update: function() {
+    update: function(dt) {
         if (me.input.isKeyPressed('mute')) {
             game.data.muted = !game.data.muted;
             if (game.data.muted){
@@ -61,6 +60,31 @@ var BackgroundLayer = me.ImageLayer.extend({
                 me.audio.enable();
             }
         }
+        
+        // Di chuyển background khi game bắt đầu
+        if (game.data.start) {
+            this.scrollX += this.scrollSpeed;
+            // Loop khi background đi hết màn hình
+            if (this.scrollX <= -900) {
+                this.scrollX = 0;
+            }
+        }
+        
         return true;
+    },
+    
+    draw: function(renderer) {
+        // Vẽ background đầu tiên
+        renderer.drawImage(
+            this.bgImage,
+            this.scrollX,
+            0
+        );
+        // Vẽ background thứ 2 để tạo hiệu ứng loop liền mạch
+        renderer.drawImage(
+            this.bgImage,
+            this.scrollX + 900,
+            0
+        );
     }
 });

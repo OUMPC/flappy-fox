@@ -21,6 +21,7 @@ var game = {
         {name: "new", type:"image", src: "data/img/new.png"},
         {name: "share", type:"image", src: "data/img/share.png"},
         {name: "tweet", type:"image", src: "data/img/tweet.png"},
+        {name: "explosion", type:"image", src: "data/img/explosion.png"},
         // sounds
         {name: "theme", type: "audio", src: "data/bgm/"},
         {name: "hit", type: "audio", src: "data/sfx/"},
@@ -46,6 +47,10 @@ var game = {
         me.state.set(me.state.MENU, new game.TitleScreen());
         me.state.set(me.state.PLAY, new game.PlayScreen());
         me.state.set(me.state.GAME_OVER, new game.GameOverScreen());
+        me.state.ACCOUNT = me.state.USER + 1;
+        me.state.RANK = me.state.USER + 2;
+        me.state.set(me.state.ACCOUNT, new game.AccountScreen());
+        me.state.set(me.state.RANK, new game.RankScreen());
 
         me.input.bindKey(me.input.KEY.SPACE, "fly", true);
         me.input.bindKey(me.input.KEY.M, "mute", true);
@@ -55,6 +60,7 @@ var game = {
         me.pool.register("pipe", game.PipeEntity, true);
         me.pool.register("hit", game.HitEntity, true);
         me.pool.register("ground", game.Ground, true);
+        me.pool.register("explosion", game.ExplosionEntity, true);
 
         me.state.change(me.state.MENU);
     }

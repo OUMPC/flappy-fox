@@ -12,6 +12,15 @@ game.TitleScreen = me.ScreenObject.extend({
         game.data.newHiScore = false;
 
         me.game.world.addChild(new BackgroundLayer('bg', 1));
+        
+        // Check nếu chưa có tên thì hiện modal
+        var playerName = game.Player.init();
+        if (!localStorage.getItem('nameEntered')) {
+            var modal = new game.NameInputModal(function() {
+                localStorage.setItem('nameEntered', 'true');
+            });
+            me.game.world.addChild(modal, 100);
+        }
         me.input.bindKey(me.input.KEY.ENTER, "enter", true);
         me.input.bindKey(me.input.KEY.SPACE, "enter", true);
         me.input.bindPointer(me.input.pointer.LEFT, me.input.KEY.ENTER);
@@ -42,13 +51,10 @@ game.TitleScreen = me.ScreenObject.extend({
         me.game.world.addChild(this.ground2, 11);
 
         me.game.world.addChild(new (me.Renderable.extend ({
-            // constructor
             init: function() {
-                // size does not matter, it's just to avoid having a zero size
-                // renderable
                 this._super(me.Renderable, 'init', [0, 0, 100, 100]);
-                this.text = me.device.touch ? 'Tap to start' : 'PRESS SPACE OR CLICK LEFT MOUSE BUTTON TO START \n\t\t\t\t\t\t\t\t\t\t\tPRESS "M" TO MUTE SOUND';
-                this.font = new me.Font('gamefont', 20, '#000');
+                this.text = me.device.touch ? 'Chạm để bắt đầu' : 'BẤM "SPACE" HOẶC CLICK CHUỘT ĐỂ BẮT ĐẦU \n\t\t\t\t\t\t\t\t\t\t\tBẤM "M" ĐỂ TẮT ÂM THANH';
+                this.font = new me.Font('sans', 28, '#1d1517ff');
             },
             draw: function (renderer) {
                 var measure = this.font.measureText(renderer, this.text);
@@ -57,10 +63,57 @@ game.TitleScreen = me.ScreenObject.extend({
                 this.font.draw(renderer, this.text, xpos, ypos);
             }
         })), 12);
+        
+        // Account button
+        var accountBtn = new game.PixelButton(
+            me.game.viewport.width/2 - 165,
+            me.game.viewport.height - 100,
+            'TÀI KHOẢN',
+            function() {
+                me.state.change(me.state.ACCOUNT);
+            }
+        );
+        me.game.world.addChild(accountBtn, 12);
+        
+        // Rank button
+        var rankBtn = new game.PixelButton(
+            me.game.viewport.width/2 - 5,
+            me.game.viewport.height - 100,
+            'XẾP HẠNG',
+            function() {
+                me.state.change(me.state.RANK);
+            }
+        );
+        me.game.world.addChild(rankBtn, 12);
+        
+        // Fullscreen button
+        var fullscreenBtn = new game.PixelButton(
+            me.game.viewport.width/2 + 155,
+            me.game.viewport.height - 100,
+            'FULL',
+            function() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        );
+        me.game.world.addChild(fullscreenBtn, 12);
+        
+        // Info button
+        var infoBtn = new game.PixelButton(
+            me.game.viewport.width/2,
+            me.game.viewport.height - 50,
+            'THÔNG TIN',
+            function() {
+                game.showInfoModal();
+            }
+        );
+        me.game.world.addChild(infoBtn, 12);
     },
 
     onDestroyEvent: function() {
-        // unregister the event
         me.event.unsubscribe(this.handler);
         me.input.unbindKey(me.input.KEY.ENTER);
         me.input.unbindKey(me.input.KEY.SPACE);

@@ -12,10 +12,21 @@ game.GameOverScreen = me.ScreenObject.extend({
         };
         me.save.add(this.savedData);
 
-        if (!me.save.topSteps) me.save.add({topSteps: game.data.steps});
+        if (!me.save.topSteps) {
+            me.save.add({topSteps: 0});
+        }
+        
+        // Check new high score
         if (game.data.steps > me.save.topSteps) {
             me.save.topSteps = game.data.steps;
             game.data.newHiScore = true;
+        }
+        
+        // Luôn sync điểm lên API nếu có điểm
+        if (game.data.steps > 0) {
+            var playerName = game.Player.getName();
+            console.log('Syncing score:', playerName, game.data.steps);
+            game.API.syncScore(playerName, game.data.steps);
         }
         me.input.bindKey(me.input.KEY.ENTER, "enter", true);
         me.input.bindKey(me.input.KEY.SPACE, "enter", false)
@@ -66,9 +77,9 @@ game.GameOverScreen = me.ScreenObject.extend({
                 this._super(me.Renderable, 'init',
                     [0, 0, me.game.viewport.width/2, me.game.viewport.height/2]
                 );
-                this.font = new me.Font('gamefont', 40, 'black', 'left');
-                this.steps = 'Steps: ' + game.data.steps.toString();
-                this.topSteps= 'Higher Step: ' + me.save.topSteps.toString();
+                this.font = new me.Font('sans', 36, 'black', 'left');
+                this.steps = 'Điểm: ' + game.data.steps.toString();
+                this.topSteps= 'Kỉ lục: ' + me.save.topSteps.toString();
             },
 
             draw: function (renderer) {

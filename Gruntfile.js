@@ -2,6 +2,8 @@
 module.exports = function(grunt) {
     var sourceFiles = [
         'js/game.js',
+        'js/api.js',
+        'js/ui.js',
         'js/entities/entities.js',
         'js/entities/HUD.js',
         'js/screens/title.js',

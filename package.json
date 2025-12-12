@@ -1,24 +1,24 @@
 {
-  "name": "clumsy-bird",
+  "name": "flappy-fox",
   "version": "0.1.0",
   "description": "Clumsy Bird - A MelonJS port of the famous Flappy Bird game",
-  "homepage": "http://ellisonleao.github.io/clumsy-bird/",
+  "homepage": "https://github.com/OUMPC/flappy-fox",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ellisonleao/clumsy-bird"
+    "url": "https://github.com/OUMPC/flappy-fox"
   },
   "bugs": {
-    "url": "https://github.com/ellisonleao/clumsy-bird/issues"
+    "url": "https://github.com/OUMPC/flappy-fox/issues"
   },
   "licenses": [
     {
       "type": "MIT License",
-      "url": "https://github.com/ellisonleao/clumsy-bird/blob/master/LICENSE"
+      "url": "https://github.com/OUMPC/flappy-fox/blob/master/LICENSE"
     }
   ],
   "author": {
-    "name": "Ellison Leão",
-    "email": "ellisonleao@gmail.com"
+    "name": "Ban lập trình CLB MPC",
+    "email": "it.mpclub@ou.edu.vn"
   },
   "engines": {
     "node": ">= 0.8.0"
