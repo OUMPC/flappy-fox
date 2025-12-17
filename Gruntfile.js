@@ -1,9 +1,10 @@
 /*global module:false*/
-module.exports = function(grunt) {
+module.exports = function (grunt) {
     var sourceFiles = [
         'js/game.js',
         'js/api.js',
         'js/ui.js',
+        'js/controls.js',
         'js/entities/entities.js',
         'js/entities/HUD.js',
         'js/screens/title.js',
@@ -40,16 +41,16 @@ module.exports = function(grunt) {
 
             afterConcat: {
                 files: {
-                    src: [ sourceFiles ]
+                    src: [sourceFiles]
                 }
             }
         },
 
-        connect : {
-            root : {
-                options : {
-                    port : process.env.PORT || 8001,
-                    keepalive : true,
+        connect: {
+            root: {
+                options: {
+                    port: process.env.PORT || 8001,
+                    keepalive: true,
                     host: '*'
                 }
             }

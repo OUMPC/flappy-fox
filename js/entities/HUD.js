@@ -1,7 +1,7 @@
 game.HUD = game.HUD || {};
 
 game.HUD.Container = me.Container.extend({
-    init: function() {
+    init: function () {
         this._super(me.Container, 'init');
         // persistent across level change
         this.isPersistent = true;
@@ -22,11 +22,11 @@ game.HUD.Container = me.Container.extend({
 
 
 game.HUD.ScoreItem = me.Renderable.extend({
-    init: function(x, y) {
+    init: function (x, y) {
         this._super(me.Renderable, "init", [x, y, 10, 10]);
 
         // local copy of the global score
-        this.stepsFont = new me.Font('gamefont', 80, '#000', 'center');
+        this.stepsFont = new me.Font('gamefont', 80, '#fff', 'center');
 
         // make sure we use screen coordinates
         this.floating = true;
@@ -34,14 +34,14 @@ game.HUD.ScoreItem = me.Renderable.extend({
 
     draw: function (renderer) {
         if (game.data.start && me.state.isCurrent(me.state.PLAY))
-            this.stepsFont.draw(renderer, game.data.steps, me.game.viewport.width/2, 10);
+            this.stepsFont.draw(renderer, game.data.steps, me.game.viewport.width / 2, 10);
     }
 
 });
 
 var BackgroundLayer = me.Renderable.extend({
-    init: function(image, z, speed) {
-        this._super(me.Renderable, 'init', [0, 0, 900, 600]);
+    init: function (image, z, speed) {
+        this._super(me.Renderable, 'init', [0, 0, me.game.viewport.width, me.game.viewport.height]);
         this.z = z;
         this.floating = true;
         this.alwaysUpdate = true;
@@ -51,40 +51,60 @@ var BackgroundLayer = me.Renderable.extend({
         this.bgImage = me.loader.getImage(image);
     },
 
-    update: function(dt) {
+    update: function (dt) {
         if (me.input.isKeyPressed('mute')) {
             game.data.muted = !game.data.muted;
-            if (game.data.muted){
+            if (game.data.muted) {
                 me.audio.disable();
-            }else{
+            } else {
                 me.audio.enable();
             }
         }
-        
+
         // Di chuyển background khi game bắt đầu
         if (game.data.start) {
             this.scrollX += this.scrollSpeed;
             // Loop khi background đi hết màn hình
-            if (this.scrollX <= -900) {
+            var bgWidth = this.bgImage.width;
+            if (this.scrollX <= -bgWidth) {
                 this.scrollX = 0;
             }
         }
-        
+
         return true;
     },
-    
-    draw: function(renderer) {
+
+    draw: function (renderer) {
+        var viewportWidth = me.game.viewport.width;
+        var viewportHeight = me.game.viewport.height;
+        var bgWidth = this.bgImage.width;
+        var bgHeight = this.bgImage.height;
+
+        // Scale để fill height
+        var scale = viewportHeight / bgHeight;
+        var scaledWidth = bgWidth * scale;
+
         // Vẽ background đầu tiên
         renderer.drawImage(
             this.bgImage,
-            this.scrollX,
-            0
+            this.scrollX, 0,
+            scaledWidth, viewportHeight
         );
-        // Vẽ background thứ 2 để tạo hiệu ứng loop liền mạch
+
+        // Vẽ background thứ 2 (và thứ 3 nếu cần) để tạo hiệu ứng loop liền mạch
         renderer.drawImage(
             this.bgImage,
-            this.scrollX + 900,
-            0
+            this.scrollX + scaledWidth, 0,
+            scaledWidth, viewportHeight
         );
+
+        // Nếu viewport rất rộng, vẽ thêm background thứ 3
+        if (viewportWidth > scaledWidth * 2) {
+            renderer.drawImage(
+                this.bgImage,
+                this.scrollX + scaledWidth * 2, 0,
+                scaledWidth, viewportHeight
+            );
+        }
     }
 });
