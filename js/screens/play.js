@@ -1,5 +1,5 @@
 game.PlayScreen = me.ScreenObject.extend({
-    init: function() {
+    init: function () {
         me.audio.play("theme", true);
         // lower audio volume on firefox browser
         var vol = me.device.ua.indexOf("Firefox") !== -1 ? 0.3 : 0.5;
@@ -7,10 +7,10 @@ game.PlayScreen = me.ScreenObject.extend({
         this._super(me.ScreenObject, 'init');
     },
 
-    onResetEvent: function() {
+    onResetEvent: function () {
         me.game.reset();
         me.audio.stop("theme");
-        if (!game.data.muted){
+        if (!game.data.muted) {
             me.audio.play("theme", true);
         }
 
@@ -19,6 +19,16 @@ game.PlayScreen = me.ScreenObject.extend({
         game.data.steps = 0;
         game.data.start = false;
         game.data.newHiscore = false;
+
+        // Reset theme transition flag for auto mode
+        game.data.themeTransitioned = false;
+
+        // Apply current theme
+        if (game.data.themeMode === 'auto') {
+            game.data.currentTheme = 'city'; // Always start with city in auto mode
+        } else {
+            game.data.currentTheme = game.data.themeMode;
+        }
 
         me.game.world.addChild(new BackgroundLayer('bg', 1));
 
@@ -31,30 +41,30 @@ game.PlayScreen = me.ScreenObject.extend({
         this.HUD = new game.HUD.Container();
         me.game.world.addChild(this.HUD, 11);
 
-        this.bird = me.pool.pull("clumsy", 60, me.game.viewport.height/2 - 100);
+        this.bird = me.pool.pull("clumsy", 60, me.game.viewport.height / 2 - 100);
         me.game.world.addChild(this.bird, 10);
 
         //inputs
         me.input.bindPointer(me.input.pointer.LEFT, me.input.KEY.SPACE);
 
         this.getReady = new me.Sprite(
-            me.game.viewport.width/2,
-            me.game.viewport.height/2,
-            {image: 'getready'}
+            me.game.viewport.width / 2,
+            me.game.viewport.height / 2,
+            { image: game.getThemedAsset('getready') }
         );
         me.game.world.addChild(this.getReady, 11);
 
         var that = this;
-        var fadeOut = new me.Tween(this.getReady).to({alpha: 0}, 2000)
+        var fadeOut = new me.Tween(this.getReady).to({ alpha: 0 }, 2000)
             .easing(me.Tween.Easing.Linear.None)
-            .onComplete(function() {
+            .onComplete(function () {
                 game.data.start = true;
                 me.game.world.addChild(new game.PipeGenerator(), 0);
                 me.game.world.removeChild(that.getReady);
             }).start();
     },
 
-    onDestroyEvent: function() {
+    onDestroyEvent: function () {
         me.audio.stopTrack('theme');
         // free the stored instance
         this.HUD = null;

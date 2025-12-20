@@ -1,10 +1,10 @@
 game.GameOverScreen = me.ScreenObject.extend({
-    init: function() {
+    init: function () {
         this.savedData = null;
         this.handler = null;
     },
 
-    onResetEvent: function() {
+    onResetEvent: function () {
         //save section
         this.savedData = {
             score: game.data.score,
@@ -13,15 +13,15 @@ game.GameOverScreen = me.ScreenObject.extend({
         me.save.add(this.savedData);
 
         if (!me.save.topSteps) {
-            me.save.add({topSteps: 0});
+            me.save.add({ topSteps: 0 });
         }
-        
+
         // Check new high score
         if (game.data.steps > me.save.topSteps) {
             me.save.topSteps = game.data.steps;
             game.data.newHiScore = true;
         }
-        
+
         // Luôn sync điểm lên API nếu có điểm
         if (game.data.steps > 0) {
             var playerName = game.Player.getName();
@@ -40,15 +40,15 @@ game.GameOverScreen = me.ScreenObject.extend({
             });
 
         me.game.world.addChild(new me.Sprite(
-            me.game.viewport.width/2,
-            me.game.viewport.height/2 - 100,
-            {image: 'gameover'}
+            me.game.viewport.width / 2,
+            me.game.viewport.height / 2 - 100,
+            { image: game.getThemedAsset('gameover') }
         ), 12);
 
         var gameOverBG = new me.Sprite(
-            me.game.viewport.width/2,
-            me.game.viewport.height/2,
-            {image: 'gameoverbg'}
+            me.game.viewport.width / 2,
+            me.game.viewport.height / 2,
+            { image: game.getThemedAsset('gameoverbg') }
         );
         me.game.world.addChild(gameOverBG, 10);
 
@@ -64,22 +64,22 @@ game.GameOverScreen = me.ScreenObject.extend({
         // add the dialog witht he game information
         if (game.data.newHiScore) {
             var newRect = new me.Sprite(
-                gameOverBG.width/2,
-                gameOverBG.height/2,
-                {image: 'new'}
+                gameOverBG.width / 2,
+                gameOverBG.height / 2,
+                { image: game.getThemedAsset('new') }
             );
             me.game.world.addChild(newRect, 12);
         }
 
         this.dialog = new (me.Renderable.extend({
             // constructor
-            init: function() {
+            init: function () {
                 this._super(me.Renderable, 'init',
-                    [0, 0, me.game.viewport.width/2, me.game.viewport.height/2]
+                    [0, 0, me.game.viewport.width / 2, me.game.viewport.height / 2]
                 );
                 this.font = new me.Font('sans', 36, 'black', 'left');
                 this.steps = 'Điểm: ' + game.data.steps.toString();
-                this.topSteps= 'Kỉ lục: ' + me.save.topSteps.toString();
+                this.topSteps = 'Kỉ lục: ' + me.save.topSteps.toString();
             },
 
             draw: function (renderer) {
@@ -91,23 +91,23 @@ game.GameOverScreen = me.ScreenObject.extend({
                 this.font.draw(
                     renderer,
                     this.steps,
-                    me.game.viewport.width/2 - stepsText.width/2 - 60,
-                    me.game.viewport.height/2
+                    me.game.viewport.width / 2 - stepsText.width / 2 - 60,
+                    me.game.viewport.height / 2
                 );
 
                 //top score
                 this.font.draw(
                     renderer,
                     this.topSteps,
-                    me.game.viewport.width/2 - stepsText.width/2 - 60,
-                    me.game.viewport.height/2 + 50
+                    me.game.viewport.width / 2 - stepsText.width / 2 - 60,
+                    me.game.viewport.height / 2 + 50
                 );
             }
         }));
         me.game.world.addChild(this.dialog, 12);
     },
 
-    onDestroyEvent: function() {
+    onDestroyEvent: function () {
         // unregister the event
         me.event.unsubscribe(this.handler);
         me.input.unbindKey(me.input.KEY.ENTER);

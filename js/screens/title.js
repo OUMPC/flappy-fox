@@ -35,8 +35,9 @@ game.TitleScreen = me.ScreenObject.extend({
         this.logo = new me.Sprite(
             me.game.viewport.width / 2,
             me.game.viewport.height / 2 - 20,
-            { image: 'logo' }
+            { image: game.getThemedAsset('logo') }
         );
+        this.logo.lastTheme = game.data.currentTheme; // Track theme
         me.game.world.addChild(this.logo, 10);
 
         var that = this;
@@ -64,10 +65,10 @@ game.TitleScreen = me.ScreenObject.extend({
             }
         })), 12);
 
-        // Account button
+        // Account button (top left)
         var accountBtn = new game.PixelButton(
-            me.game.viewport.width / 2 - 85, // Bên trái
-            me.game.viewport.height - 110,
+            me.game.viewport.width / 2 - 100,
+            me.game.viewport.height - 120,
             'TÀI KHOẢN',
             function () {
                 me.state.change(me.state.ACCOUNT);
@@ -75,10 +76,10 @@ game.TitleScreen = me.ScreenObject.extend({
         );
         me.game.world.addChild(accountBtn, 12);
 
-        // Rank button
+        // Rank button (top right)
         var rankBtn = new game.PixelButton(
-            me.game.viewport.width / 2 + 85, // Bên phải
-            me.game.viewport.height - 110,
+            me.game.viewport.width / 2 + 100,
+            me.game.viewport.height - 120,
             'XẾP HẠNG',
             function () {
                 me.state.change(me.state.RANK);
@@ -86,10 +87,48 @@ game.TitleScreen = me.ScreenObject.extend({
         );
         me.game.world.addChild(rankBtn, 12);
 
-        // Info button
+        // Theme selection button
+        var getThemeLabel = function () {
+            var mode = game.data.themeMode;
+            if (mode === 'city') return 'THEME: CITY';
+            if (mode === 'galaxy') return 'THEME: GALAXY';
+            return 'THEME: AUTO';
+        };
+
+        var themeBtn = new game.PixelButton(
+            me.game.viewport.width / 2 - 100,
+            me.game.viewport.height - 70,
+            getThemeLabel(),
+            function () {
+                // Cycle through themes: city -> galaxy -> auto -> city
+                var currentMode = game.data.themeMode;
+                var newMode;
+                if (currentMode === 'city') {
+                    newMode = 'galaxy';
+                } else if (currentMode === 'galaxy') {
+                    newMode = 'auto';
+                } else {
+                    newMode = 'city';
+                }
+
+                // Apply new theme
+                game.setThemeMode(newMode);
+
+                // Update button text
+                themeBtn.text = getThemeLabel();
+
+                // Update logo image immediately
+                if (that.logo) {
+                    that.logo.image = me.loader.getImage(game.getThemedAsset('logo'));
+                }
+            }
+        );
+        me.game.world.addChild(themeBtn, 12);
+
+        // Info button (middle right)
         var infoBtn = new game.PixelButton(
-            me.game.viewport.width / 2, // Ở giữa dưới cùng
-            me.game.viewport.height - 50,
+            me.game.viewport.width / 2 + 100,
+            me.game.viewport.height - 70,
             'THÔNG TIN',
             function () {
                 game.showInfoModal();

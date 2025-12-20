@@ -48,7 +48,10 @@ var BackgroundLayer = me.Renderable.extend({
         // Tốc độ chậm hơn 10 lần so với ground (ground = -4, background = -0.4)
         this.scrollSpeed = -0.4;
         this.scrollX = 0;
-        this.bgImage = me.loader.getImage(image);
+        this.baseImageName = image; // Store base name like "bg"
+        this.bgImage = me.loader.getImage(game.getThemedAsset(this.baseImageName));
+        this.flashAlpha = 0; // For transition flash effect
+        this.lastTheme = game.data.currentTheme;
     },
 
     update: function (dt) {
@@ -59,6 +62,33 @@ var BackgroundLayer = me.Renderable.extend({
             } else {
                 me.audio.enable();
             }
+        }
+
+        // Check if theme changed
+        if (this.lastTheme !== game.data.currentTheme) {
+            this.bgImage = me.loader.getImage(game.getThemedAsset(this.baseImageName));
+            this.lastTheme = game.data.currentTheme;
+        }
+
+        // Auto mode: check for theme transition at score 10
+        if (game.data.themeMode === 'auto' &&
+            game.data.start &&
+            !game.data.themeTransitioned &&
+            game.data.steps >= 10) {
+
+            // Trigger theme transition
+            game.data.themeTransitioned = true;
+            game.switchTheme('auto');
+
+            // Trigger flash effect
+            this.flashAlpha = 1.0;
+            this.bgImage = me.loader.getImage(game.getThemedAsset(this.baseImageName));
+        }
+
+        // Fade out flash effect
+        if (this.flashAlpha > 0) {
+            this.flashAlpha -= dt / 300; // Fade out over 300ms
+            if (this.flashAlpha < 0) this.flashAlpha = 0;
         }
 
         // Di chuyển background khi game bắt đầu
@@ -106,5 +136,12 @@ var BackgroundLayer = me.Renderable.extend({
                 scaledWidth, viewportHeight
             );
         }
+
+        // Draw flash effect if active
+        if (this.flashAlpha > 0) {
+            renderer.setColor('rgba(255, 255, 255, ' + this.flashAlpha + ')');
+            renderer.fillRect(0, 0, viewportWidth, viewportHeight);
+        }
     }
 });
+

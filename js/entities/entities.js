@@ -1,7 +1,7 @@
 game.BirdEntity = me.Entity.extend({
     init: function (x, y) {
         var settings = {};
-        settings.image = 'clumsy';
+        settings.image = game.getThemedAsset('clumsy');
         settings.width = 85;
         settings.height = 60;
         settings.framewidth = 85;
@@ -12,6 +12,9 @@ game.BirdEntity = me.Entity.extend({
         this.body.gravity = 0;
         this.maxAngleRotation = Number.prototype.degToRad(-30);
         this.maxAngleRotationDown = Number.prototype.degToRad(35);
+
+        // Track current theme for dynamic updates
+        this.lastTheme = game.data.currentTheme;
 
         // Animation với 5 frames
         this.renderable.addAnimation("flying", [0, 1, 2, 3, 4]);
@@ -36,6 +39,12 @@ game.BirdEntity = me.Entity.extend({
     update: function (dt) {
         this.pos.x = 60;
         this.renderable.update(dt);
+
+        // Check if theme changed and reload sprite
+        if (this.lastTheme !== game.data.currentTheme) {
+            this.renderable.image = me.loader.getImage(game.getThemedAsset('clumsy'));
+            this.lastTheme = game.data.currentTheme;
+        }
 
         if (!game.data.start) {
             return this._super(me.Entity, 'update', [dt]);
@@ -120,7 +129,7 @@ game.BirdEntity = me.Entity.extend({
 game.PipeEntity = me.Entity.extend({
     init: function (x, y) {
         var settings = {};
-        settings.image = this.image = me.loader.getImage('pipe');
+        settings.image = this.image = me.loader.getImage(game.getThemedAsset('pipe'));
         settings.width = 148;
         settings.height = 1664;
         settings.framewidth = 148;
@@ -191,7 +200,7 @@ game.PipeGenerator = me.Renderable.extend({
 game.HitEntity = me.Entity.extend({
     init: function (x, y) {
         var settings = {};
-        settings.image = this.image = me.loader.getImage('hit');
+        settings.image = this.image = me.loader.getImage(game.getThemedAsset('hit'));
         settings.width = 148;
         settings.height = 60;
         settings.framewidth = 148;
@@ -231,7 +240,7 @@ game.HitEntity = me.Entity.extend({
 game.Ground = me.Entity.extend({
     init: function (x, y) {
         var settings = {};
-        settings.image = me.loader.getImage('ground');
+        settings.image = me.loader.getImage(game.getThemedAsset('ground'));
         settings.width = 900;
         settings.height = 96;
         this._super(me.Entity, 'init', [x, y, settings]);
@@ -240,9 +249,18 @@ game.Ground = me.Entity.extend({
         this.baseSpeed = -4;
         this.body.vel.set(this.baseSpeed, 0);
         this.type = 'ground';
+
+        // Track current theme for dynamic updates
+        this.lastTheme = game.data.currentTheme;
     },
 
     update: function (dt) {
+        // Check if theme changed and reload sprite
+        if (this.lastTheme !== game.data.currentTheme) {
+            this.renderable.image = me.loader.getImage(game.getThemedAsset('ground'));
+            this.lastTheme = game.data.currentTheme;
+        }
+
         // Tăng tốc độ sau 10 điểm
         var speedBoost = 0;
         if (game.data.steps > 10) {
@@ -264,7 +282,7 @@ game.Ground = me.Entity.extend({
 game.ExplosionEntity = me.Entity.extend({
     init: function (x, y) {
         var settings = {};
-        settings.image = 'explosion';
+        settings.image = game.getThemedAsset('explosion');
         settings.width = 85;
         settings.height = 60;
         settings.framewidth = 85;
